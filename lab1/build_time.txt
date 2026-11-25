@@ -1,4 +1,0 @@
-
-real	1m13.623s
-user	10m45.217s
-sys	1m20.940s
