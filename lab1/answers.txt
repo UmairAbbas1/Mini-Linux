@@ -1,59 +1,24 @@
 Lab 1 answers - Umair Abbas (bsai24077)
 
-Q1. In what order did the kernel look for a first program, and why did every attempt fail?
+Q1. Order: /sbin/init, /etc/init, /bin/init, /bin/sh.
+All failed because I gave no initramfs and no disk, so the root file system was
+empty. None of these files existed, so the kernel had nothing to run and panicked:
+"No working init found".
 
-The kernel tried, in this order (boot_noinit.log):
-    /sbin/init  ->  /etc/init  ->  /bin/init  ->  /bin/sh
-In Task 2 I gave QEMU only the kernel: no initramfs (-initrd) and no disk (root=).
-So the root file system the kernel had was empty (only its own tiny built-in one
-with /dev/console in it). None of the four files existed, so every exec failed with
-"No such file or directory". After the last one (/bin/sh) there was nothing left to
-try, so the kernel panicked: "No working init found".
-(It would have tried /init from the initramfs first, but there was no initramfs.)
+Q2. "Not syncing" means the kernel stops without writing its buffered data to the
+disk (no sync). After a panic it can't trust its own state, so it doesn't risk
+writing anything.
 
-Q2. What does "not syncing" in the panic message mean?
+Q3. It shows exitcode=0x00000300. That is the raw wait status, not the plain exit
+code. The exit code is kept in the second byte: 3 << 8 = 0x300.
+WEXITSTATUS(0x300) = 3, the same way waitpid() gives it to a parent.
 
-"Syncing" means writing data that is still in memory (dirty file system buffers)
-out to the disk, like the sync() call does. "Not syncing" means the kernel stops
-WITHOUT doing that. After a panic the kernel cannot trust its own state any more,
-so writing to disk could make things worse (corrupt the disk). It just stops, and
-anything not yet written to disk is lost. That is also why my init calls sync()
-itself before reboot(RB_POWER_OFF).
+Q4. Error 2 is ENOENT, "No such file or directory".
+/init is there, but without -static it needs the dynamic loader
+/lib64/ld-linux-x86-64.so.2 (and libc.so.6). "file init" shows the loader and
+"ldd init" lists both. They are not in my initramfs, so /init can't start.
 
-Q3. What exit code does the message show, and why is it not simply 3?
-
-boot_die.log shows:  Attempted to kill init! exitcode=0x00000300
-0x300 = 768 = 3 * 256 = 3 shifted left by 8 bits.
-The kernel prints the raw "wait status" of the process, not the plain exit code.
-In a wait status the exit code is kept in bits 8 to 15 (the second byte), and the
-low bits are used for "killed by which signal". That is exactly the number that
-waitpid() gives a parent: WIFEXITED(0x300) is true (low byte is 0, so no signal),
-and WEXITSTATUS(0x300) = (0x300 >> 8) & 0xff = 3. So 0x300 means "exited normally
-with status 3".
-
-Q4. "Failed to execute /init (error -2)". What is error 2, and which file is missing?
-
-Error 2 is ENOENT, "No such file or directory" (asm-generic/errno-base.h:
-#define ENOENT 2). The minus sign is how the kernel returns errors inside itself.
-/init itself WAS in the initramfs. But without -static it is a dynamic program:
-    file init  ->  "dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2"
-    ldd init   ->  libc.so.6 and /lib64/ld-linux-x86-64.so.2
-To start a dynamic program the kernel first has to load its interpreter, the
-dynamic loader /lib64/ld-linux-x86-64.so.2. That file is not in my initramfs
-(and neither is libc.so.6 that the loader would load next), so exec fails with
-ENOENT even though /init exists. A static program has the C library built in,
-needs no other file, and starts.
-
-Q5. Which process becomes the parent of a program whose own parent exits first,
-    and why does that make PID 1's job harder?
-
-PID 1 (my init). When a parent dies, the kernel gives its children ("orphans") to
-init. So init becomes the parent of processes it never started.
-When any child exits it stays a "zombie" (its entry in the process table is kept
-with the exit status) until its parent calls wait(). Its old parent is gone, so
-only init can collect it. If init does not wait for these orphans, zombies pile up
-and fill the process table. So init must not only wait for the children it started
-with waitpid(pid, ...); it must also collect any child at all. My init does this
-with waitpid(-1, NULL, WNOHANG) in a loop before every prompt (reap_orphans()):
--1 = any child, WNOHANG = do not block if none has finished. And because init must
-never exit, it has to keep doing this for the whole life of the system.
+Q5. PID 1 (init) becomes the new parent of orphans.
+So init must also wait() for children it never started. If it doesn't, they stay
+as zombies after they exit. My init does this with waitpid(-1, NULL, WNOHANG)
+before every prompt, and it must keep doing it forever because it never exits.
