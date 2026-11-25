@@ -106,17 +106,11 @@ lab1/
   initramfs.list    files in the initramfs
   Makefile          make: static programs + initramfs.cpio; make STATIC= for the dynamic test
   kernel.config     the kernel configuration I built
-  build.log         kernel build output
-  build_time.txt    real / user / sys time of the build
-  boot_noinit.log   Task 2: no first program -> "No working init found" panic
-  boot_init.log     Task 3: a full session with my init
-  boot_die.log      Task 4: init exits -> "Attempted to kill init! exitcode=0x00000300"
-  boot_dynamic.log  Task 4: init not static -> "Failed to execute /init (error -2)"
   answers.txt       Q1 to Q5
 ```
 
-Not in git: the kernel and BusyBox sources, the downloads, built programs, boot images,
-the submission zip and the course's own handout and resources.
+The build and boot logs are in the submission zip only. Not in git: the kernel and
+BusyBox sources, downloads, built programs, boot images and the course's own files.
 
 ## Common problems
 

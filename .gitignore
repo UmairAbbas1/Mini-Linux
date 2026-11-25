@@ -42,6 +42,10 @@ Module.symvers
 modules.order
 .tmp_versions/
 
+# ---- logs (they go in the submission zip, not on GitHub) ----
+*.log
+build_time.txt
+
 # ---- submissions and personal notes ----
 *.zip
 *_guide.html
