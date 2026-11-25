@@ -9,3 +9,9 @@ lab*/*.cpio
 lab*/*.o
 *.zip
 *_guide.html
+# course material from the teacher (not ours to publish)
+MiniLinux-Lab1/
+resources/
+resources.zip
+project2.docx
+prompt.txt

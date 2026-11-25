@@ -8,6 +8,9 @@ My own small Linux system, built over four labs from the official kernel source:
 
 ## Layout
 
+The project lives in `~/Umair/OS_project/Project2`; `~/minilinux` is a shortcut (symlink)
+to it, so the commands in the handout work unchanged.
+
     downloads/        linux-6.18.62.tar.xz, busybox-1.38.0.tar.bz2, SHA256SUMS (not in git)
     linux-6.18.62/    kernel source and build (not in git)
     lab1/             Lab 1: kernel, first program (PID 1), initramfs
