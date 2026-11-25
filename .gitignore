@@ -1,0 +1,10 @@
+# sources and archives (big, not ours)
+downloads/
+linux-*/
+busybox-*/
+# built files
+lab*/init
+lab*/hello
+lab*/*.cpio
+lab*/*.o
+*.zip
