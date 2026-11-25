@@ -1,17 +1,56 @@
-# sources and archives (big, not ours)
+# Mini-Linux: only my own code, configs, logs and answers go into git.
+
+# ---- sources and archives (big, downloaded, not mine) ----
 downloads/
 linux-*/
 busybox-*/
-# built files
-lab*/init
-lab*/hello
-lab*/*.cpio
-lab*/*.o
-*.zip
-*_guide.html
-# course material from the teacher (not ours to publish)
+*.tar
+*.tar.xz
+*.tar.gz
+*.tar.bz2
+
+# ---- course material from the teacher (not mine to publish) ----
 MiniLinux-Lab1/
 resources/
 resources.zip
 project2.docx
 prompt.txt
+*.docx
+
+# ---- programs I build (made again by "make") ----
+lab*/init
+lab*/hello
+lab*/*.o
+lab*/*.a
+
+# ---- boot images (made again by "make") ----
+*.cpio
+*.cpio.gz
+*.img
+*.qcow2
+*.ext4
+bzImage
+lab*/rootfs/
+
+# ---- kernel modules (later labs) ----
+*.ko
+*.mod
+*.mod.c
+*.mod.o
+.*.cmd
+Module.symvers
+modules.order
+.tmp_versions/
+
+# ---- submissions and personal notes ----
+*.zip
+*_guide.html
+
+# ---- editors and system junk ----
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+core
+core.*
