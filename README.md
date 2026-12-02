@@ -16,7 +16,7 @@ builds the smallest version of it, one layer per lab.
 | Lab | What it adds | Status |
 |-----|--------------|--------|
 | 1 | Kernel from `tinyconfig`, my first program `/init` (PID 1) in C, initramfs | Done |
-| 2 | BusyBox | |
+| 2 | BusyBox userland, a real PID 1: mounts, host name, shell with job control, reaping, clean shutdown | Done |
 | 3 | Services started and watched by PID 1 | |
 | 4 | My own kernel module | |
 
@@ -31,6 +31,41 @@ builds the smallest version of it, one layer per lab.
 - **`/bin/hello`** (`lab1/hello.c`): prints its PID, parent and arguments, returns 7.
 - **initramfs**: `lab1/initramfs.list` is packed by the kernel's `gen_init_cpio`
   (no root needed, even for the `/dev/console` device file).
+
+## Lab 2 at a glance
+
+- **Kernel**: Lab 1 + `SHMEM TMPFS MULTIUSER EPOLL SIGNALFD TIMERFD EVENTFD POSIX_TIMERS FILE_LOCKING UNIX98_PTYS`.
+- **BusyBox 1.38.0**: one static program with 407 commands (`tc` switched off).
+- **Root file system** (`lab2/Makefile`): BusyBox installed into `rootfs/`, my `init`,
+  `etc/os-release` (`BSAI24077 Linux 0.2 (Lab 2)`), packed with `cpio`.
+- **`/init`** (`lab2/init.c`), a real PID 1:
+  - mounts `/proc`, `/sys`, `/dev`, `/tmp`, `/run` and sets the host name;
+  - blocks `SIGCHLD SIGTERM SIGUSR1 SIGUSR2 SIGINT` before the first `fork()` and waits
+    for them with `sigwaitinfo()` (no signal handlers, no busy waiting);
+  - keeps a shell on `/dev/ttyS0` with job control, and starts a new one when it exits;
+  - reaps every child, including orphans;
+  - shuts down cleanly on BusyBox's `poweroff` (SIGUSR2), `reboot` (SIGTERM),
+    `halt` (SIGUSR1) and Ctrl-Alt-Del (SIGINT).
+
+```
+cd ~/minilinux/lab2
+make
+qemu-system-x86_64 -m 256M -kernel ../linux-6.18.62/arch/x86/boot/bzImage \
+    -initrd initramfs.cpio -nographic -no-reboot -append "console=ttyS0 panic=-1 quiet"
+```
+
+```
+[init] hostname is bsai24077
+[init] welcome to BSAI24077 Linux 0.2 (Lab 2)
+[init] started shell, PID 18
+bsai24077:/# sh -c 'sleep 1 & echo orphan is $!; exit'
+orphan is 24
+bsai24077:/# [init] reaped PID 24
+bsai24077:/# poweroff
+[init] power off: stopping all processes
+[init] power off now
+reboot: Power down
+```
 
 ## Requirements
 
@@ -107,6 +142,13 @@ lab1/
   Makefile          make: static programs + initramfs.cpio; make STATIC= for the dynamic test
   kernel.config     the kernel configuration I built
   answers.txt       Q1 to Q5
+lab2/
+  init.c            PID 1: mounts, host name, shell supervisor, reaper, shutdown
+  os-release        my distribution's name
+  Makefile          init, rootfs/ (BusyBox + init + os-release) and initramfs.cpio
+  kernel.config     the kernel configuration for Lab 2
+  busybox.config    BusyBox's configuration (static, no tc)
+  answers.txt       Q1 to Q4
 ```
 
 The build and boot logs are in the submission zip only. Not in git: the kernel and

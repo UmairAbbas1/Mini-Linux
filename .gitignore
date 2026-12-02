@@ -12,7 +12,9 @@ busybox-*/
 # ---- course material from the teacher (not mine to publish) ----
 MiniLinux-Lab1/
 resources/
+resources_lab*/
 resources.zip
+lab*/lab*-check.sh
 project2.docx
 prompt.txt
 *.docx
