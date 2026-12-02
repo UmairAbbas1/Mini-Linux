@@ -1,0 +1,27 @@
+Lab 2 answers - Umair Abbas (bsai24077)
+
+Q1. Why must the signals be blocked before the first fork() and not after it?
+A child (the shell) can exit, or someone can run poweroff, the moment after fork().
+If the signals are not blocked yet, that SIGCHLD or SIGUSR2 arrives while init is
+not waiting for it, and PID 1 ignores any signal it does not take, so it is lost:
+the child stays a zombie, or poweroff does nothing. Blocked signals stay pending
+until sigwaitinfo() takes them, so nothing is lost. Blocking first also means every
+child starts with the same mask, and each child unblocks the signals before exec.
+
+Q2. In the orphan test, which process was the parent of sleep at first, and which
+one when it exited?
+At first its parent was the "sh -c" process that started it (sleep was PID 24).
+That sh exited straight away, so sleep became an orphan and the kernel gave it to
+PID 1. When sleep exited one second later its parent was init (PID 1), which is why
+my init printed "[init] reaped PID 24".
+
+Q3. What would ps show after the orphan test if init did not call waitpid()?
+The finished sleep would still be in the list as a zombie: PID 24, PPID 1, state Z.
+It would stay there for ever, and every new orphan would add another zombie.
+
+Q4. Why does the shell need /dev/ttyS0 and not /dev/console?
+Job control (Ctrl-C, &, jobs, kill %1) needs a controlling terminal, and
+/dev/console cannot be one. /dev/ttyS0 is the real serial port, so the shell can
+make it its controlling terminal in its own session (setsid() and
+ioctl(TIOCSCTTY)). Without it BusyBox prints "can't access tty; job control turned
+off".
