@@ -1,0 +1,32 @@
+Lab 3 answers - Umair Abbas (bsai24077)
+
+Q1. Why does the service child call setsid()?
+It puts the service in its own new session, with no controlling terminal. So the
+service is cut off from the console and the shell: Ctrl-C or a hang-up on the
+terminal, or the shell killing its own jobs, never reaches the service. Its
+input comes from /dev/null and its output goes to its log file. A service should
+run on its own, not belong to whoever is typing.
+
+Q2. Why restart after 1 second instead of at once, and why give up after 5 crashes?
+A service that crashes straight away would otherwise be restarted in a tight
+loop, using all the CPU and filling the log. The 1 second pause keeps that slow
+and gives the cause a moment to go away. If it still crashes 5 times within
+30 seconds, it is broken, and restarting it for ever only wastes CPU and log
+space and hides the problem. So init marks it "failed" and stops, like crasher
+in boot1.log ("failed 5 times in 30 s, giving up").
+
+Q3. How does the main loop wait for the next restart without busy waiting?
+Each round it finds the earliest restart time of all "waiting" services and calls
+sigtimedwait() with the time left until then. The process sleeps in the kernel
+until a signal comes or the time is up. A timeout returns -1 with errno EAGAIN,
+which is not an error: the loop goes round and starts the services that are due.
+If no restart is pending it uses sigwaitinfo() with no timeout at all.
+
+Q4. What could go wrong on the next boot if init did not remount / read-only
+before reboot()?
+The disk would stay marked as "in use" with data not fully written, as if the
+power had been cut. On the next boot the kernel would have to replay the ext4
+journal, and the last changes (like /var/lib/boot_count or the logs) could be
+lost or broken. e2fsck would report problems ("skipping journal recovery",
+"Free blocks count wrong ... Fix?"). Remounting read-only makes the kernel write
+everything and mark the file system clean first; my fsck.txt has no warnings.
