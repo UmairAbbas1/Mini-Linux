@@ -22,6 +22,8 @@ prompt.txt
 # ---- programs I build (made again by "make") ----
 lab*/init
 lab*/hello
+lab*/ticker
+lab*/crasher
 lab*/*.o
 lab*/*.a
 
@@ -47,6 +49,7 @@ modules.order
 # ---- logs (they go in the submission zip, not on GitHub) ----
 *.log
 build_time.txt
+fsck.txt
 
 # ---- submissions and personal notes ----
 *.zip

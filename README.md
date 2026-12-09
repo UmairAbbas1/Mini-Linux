@@ -17,7 +17,7 @@ builds the smallest version of it, one layer per lab.
 |-----|--------------|--------|
 | 1 | Kernel from `tinyconfig`, my first program `/init` (PID 1) in C, initramfs | Done |
 | 2 | BusyBox userland, a real PID 1: mounts, host name, shell with job control, reaping, clean shutdown | Done |
-| 3 | Services started and watched by PID 1 | |
+| 3 | Boot from an ext4 disk, init as a service manager (start, log, restart, give up) | Done |
 | 4 | My own kernel module | |
 
 ## Lab 1 at a glance
@@ -65,6 +65,45 @@ bsai24077:/# poweroff
 [init] power off: stopping all processes
 [init] power off now
 reboot: Power down
+```
+
+## Lab 3 at a glance
+
+- **Kernel**: Lab 2 + `BLOCK VIRTIO_MENU VIRTIO VIRTIO_PCI VIRTIO_BLK EXT4_FS` (the disk is `/dev/vda`).
+- **Disk**: `make` builds `rootfs/` and packs it into a 64 MB ext4 image with
+  `mkfs.ext4 -d rootfs disk.img` (no root needed). Files now survive a reboot.
+- **`/sbin/init`** (`lab3/init.c`), everything from Lab 2 plus:
+  - a boot counter in `/var/lib/boot_count`;
+  - reads `/etc/services.conf` (`name:policy:command`) and starts each service in its
+    own session, with output in `/var/log/<name>.log`;
+  - restarts `always` services 1 s after they end, and gives up after 5 restarts in 30 s;
+  - waits with `sigtimedwait()` until the next restart (no busy waiting);
+  - keeps `/run/services` up to date (NAME, PID, STATE, RESTARTS);
+  - remounts `/` read-only before `reboot()`, so `e2fsck` finds the disk clean.
+- **Services**: `ticker` (prints a tick every N seconds, stops cleanly on SIGTERM),
+  `crasher` (always fails), and a one-shot `echo`.
+
+```
+cd ~/minilinux/lab3
+make
+qemu-system-x86_64 -m 256M -kernel ../linux-6.18.62/arch/x86/boot/bzImage \
+    -drive file=disk.img,format=raw,if=virtio -nographic -no-reboot \
+    -append "console=ttyS0 root=/dev/vda rw panic=-1 quiet"
+```
+
+```
+[init] boot number 1
+[init] 3 services in /etc/services.conf
+[init] started service ticker, PID 23
+bsai24077:/# kill -9 $(pidof ticker)
+[init] service ticker (PID 23) killed by signal 9
+[init] started service ticker, PID 35
+[init] service crasher failed 5 times in 30 s, giving up
+bsai24077:/# cat /run/services
+NAME         PID    STATE    RESTARTS
+ticker       35     running  1
+hello        0      stopped  0
+crasher      0      failed   5
 ```
 
 ## Requirements
@@ -149,9 +188,18 @@ lab2/
   kernel.config     the kernel configuration for Lab 2
   busybox.config    BusyBox's configuration (static, no tc)
   answers.txt       Q1 to Q4
+lab3/
+  init.c            PID 1 + service manager
+  ticker.c          a service that ticks and stops cleanly on SIGTERM
+  crasher.c         a service that always fails (from the course resources)
+  services.conf     the services to run
+  os-release        version 0.3
+  Makefile          the programs, rootfs/ and disk.img
+  kernel.config     the kernel configuration for Lab 3
+  answers.txt       Q1 to Q4
 ```
 
-The build and boot logs are in the submission zip only. Not in git: the kernel and
+The build and boot logs and fsck.txt are in the submission zips only. Not in git: the kernel and
 BusyBox sources, downloads, built programs, boot images and the course's own files.
 
 ## Common problems
