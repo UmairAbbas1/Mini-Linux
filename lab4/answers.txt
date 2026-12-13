@@ -1,0 +1,48 @@
+Lab 4 answers - Umair Abbas (bsai24077)
+
+Q1. Why can a module not use printf() or malloc()?
+printf() and malloc() are part of the C library, which lives in user space and
+works on top of system calls. A module runs inside the kernel itself: there is no
+C library there and no system call to make (it IS the kernel). So the kernel has
+its own versions: pr_info() writes to the kernel log, and kmalloc()/kfree() give
+kernel memory.
+
+Q2. Why does the counter use atomic_t and not a plain int?
+Many programs can read /proc/bsai24077 at the same time, even on different CPUs.
+count++ on a plain int is three steps (load, add, store), so two reads at the same
+moment can both load the same value and one increase is lost. atomic_inc_return()
+does the whole increase as one step that cannot be split, so every read is counted
+and each reader gets its own number.
+
+Q3. Why is a module built for another kernel refused, and what does that mean for
+copying someone else's .ko file?
+A module is compiled against one exact kernel: its version, its options and the
+layout of its structures. The kernel compares the module's "version magic" with its
+own (mine is 6.18.62-bsai24077 mod_unload). If they differ, loading it could crash
+the kernel, so it is refused with "invalid module format". Because my roll number is
+in my kernel's version, someone else's .ko file will not load on my kernel (and mine
+not on theirs). A module has to be built from source against your own kernel.
+
+Q4. Describe, step by step, everything that happens from the moment QEMU starts
+until the shell prompt appears.
+1. QEMU starts a virtual PC. Its BIOS (SeaBIOS) runs and boots the kernel given with
+   -kernel, passing the command line "console=ttyS0 root=/dev/vda rw panic=-1 quiet".
+2. The kernel unpacks itself, sets up memory, the CPU and the serial console ttyS0.
+3. It finds QEMU's devices on the PCI bus. The virtio disk driver makes the disk
+   appear as /dev/vda.
+4. It mounts /dev/vda (ext4) as / in read-write mode, because of root=/dev/vda rw.
+5. It runs /sbin/init from the disk: my static init, which becomes PID 1.
+6. Init blocks the signals it waits for (SIGCHLD, SIGTERM, SIGUSR1, SIGUSR2, SIGINT)
+   and turns off Ctrl-Alt-Del rebooting, then prints who it is and the kernel version.
+7. It mounts /proc, /sys, /dev (devtmpfs), /tmp and /run, and sets the host name.
+8. It reads /etc/os-release and prints "welcome to BSAI24077 Linux 1.0 (Lab 4)".
+9. It adds 1 to /var/lib/boot_count and prints the boot number.
+10. It reads /etc/modules and loads rollinfo.ko with finit_module() and
+    greeting=salaam; the module creates /proc/bsai24077.
+11. It reads /etc/services.conf and starts ticker, hello and crasher, each in its
+    own session with output in /var/log/<name>.log, and writes /run/services.
+12. It starts the shell: a child that calls setsid(), opens /dev/ttyS0 as its
+    controlling terminal and runs /bin/sh (BusyBox). The shell prints the prompt
+    "bsai24077:/# ".
+13. From then on init waits in sigtimedwait()/sigwaitinfo(): it reaps children,
+    restarts services and, on poweroff, stops everything and remounts / read-only.
