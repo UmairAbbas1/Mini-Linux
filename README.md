@@ -18,7 +18,7 @@ builds the smallest version of it, one layer per lab.
 | 1 | Kernel from `tinyconfig`, my first program `/init` (PID 1) in C, initramfs | Done |
 | 2 | BusyBox userland, a real PID 1: mounts, host name, shell with job control, reaping, clean shutdown | Done |
 | 3 | Boot from an ext4 disk, init as a service manager (start, log, restart, give up) | Done |
-| 4 | My own kernel module | |
+| 4 | My own kernel module (`/proc/bsai24077`), and one script that rebuilds everything | Done |
 
 ## Lab 1 at a glance
 
@@ -104,6 +104,33 @@ NAME         PID    STATE    RESTARTS
 ticker       35     running  1
 hello        0      stopped  0
 crasher      0      failed   5
+```
+
+## Lab 4 at a glance
+
+- **Kernel**: Lab 3 + `MODULES MODULE_UNLOAD`, built with the full `make` (which also
+  writes `Module.symvers`).
+- **`rollinfo.ko`** (`lab4/rollinfo.c`), my kernel module: it adds `/proc/bsai24077`.
+  Reading it shows the roll number, the `greeting` parameter, a read counter (an
+  `atomic_t`) and how long it has been loaded; writing `reset` sets the counter to 0.
+- **`/sbin/init`** loads the modules listed in `/etc/modules` with `finit_module()`.
+- **`build.sh`** rebuilds the whole distribution from the two archives into
+  `release/` (about 7.5 minutes), and **`run.sh`** boots it.
+  See [lab4/README.md](lab4/README.md) for every file and the boot step by step.
+
+```
+cd ~/minilinux/lab4
+bash build.sh ~/minilinux/downloads
+bash run.sh
+```
+
+```
+[init] loaded module /lib/modules/rollinfo.ko greeting=salaam
+bsai24077:/# cat /proc/bsai24077
+roll: bsai24077
+greeting: salaam
+reads: 1
+loaded for: 1 s
 ```
 
 ## Requirements
@@ -196,6 +223,15 @@ lab3/
   os-release        version 0.3
   Makefile          the programs, rootfs/ and disk.img
   kernel.config     the kernel configuration for Lab 3
+  answers.txt       Q1 to Q4
+lab4/
+  rollinfo.c, Kbuild   my kernel module
+  init.c            Lab 3 init + loading modules
+  ticker.c, crasher.c, services.conf, modules, os-release (1.0)
+  kernel.config, busybox.config   the two configurations build.sh uses
+  Makefile          programs, module, rootfs/ and disk.img
+  build.sh, run.sh  rebuild everything / boot it
+  README.md         the distribution explained
   answers.txt       Q1 to Q4
 ```
 

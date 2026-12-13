@@ -35,6 +35,8 @@ lab*/*.a
 *.ext4
 bzImage
 lab*/rootfs/
+lab*/work/
+lab*/release/
 
 # ---- kernel modules (later labs) ----
 *.ko
