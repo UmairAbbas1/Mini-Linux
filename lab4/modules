@@ -1,2 +1,6 @@
+# Read by init at boot (load_modules in init.c): one module per line,
+# loaded with finit_module, like "insmod PATH PARAMETERS".
+# EVAL (tested): greeting=hi changes the greeting; the same line twice gives
+#   "[init] loading /lib/modules/rollinfo.ko failed: File exists"
 # path [parameters]
 /lib/modules/rollinfo.ko greeting=salaam

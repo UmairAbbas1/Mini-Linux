@@ -2,6 +2,32 @@
 # Rebuild the whole distribution from the two source archives and my own files.
 # Usage: bash build.sh DOWNLOADS_DIR
 # The result goes into release/: bzImage, disk.img and the build logs.
+#
+# HOW IT WORKS
+#   set -e: stop at the first failing command    -u: an unset variable is
+#   an error    -o pipefail: a pipe fails if ANY part of it fails.
+#   DL=$(cd "$1" && pwd): the downloads folder as a FULL path (the script
+#   changes folder later, so ../downloads would no longer be right).
+#   HERE = the folder of this script, wherever you run it from.
+#   trap ... ERR: on any error, print where the logs are.
+#   [ -d ... ] || tar xf ...: unpack only if not unpacked yet (fast reruns).
+#   olddefconfig / oldconfig < /dev/null: take my config, new options get
+#   their default without asking questions.
+#   KBUILD_BUILD_USER: the name shown in the kernel's version string.
+#   Each build writes its log to release/, only short lines on screen.
+#   A rerun with work/ already there is incremental (~3.5 min, not 7.5).
+#
+# ---- EVAL CHANGE B1: check that both archives exist first (tested) --------
+#  Before the "trap" line add:
+#      for f in linux-6.18.62.tar.xz busybox-1.38.0.tar.bz2; do
+#          [ -f "$DL/$f" ] || { echo "missing $DL/$f"; exit 1; }
+#      done
+#  Test: bash build.sh /tmp  ->  missing /tmp/linux-6.18.62.tar.xz
+# ---- EVAL CHANGE B2: show how long each step took (tested) ----------------
+#  bash counts seconds since the script started in $SECONDS. Add:
+#      echo "kernel took $SECONDS s"     before the busybox echo line
+#      echo "total: $SECONDS s"          before the last echo line
+# ---------------------------------------------------------------------------
 set -euo pipefail
 
 if [ $# -ne 1 ]; then
