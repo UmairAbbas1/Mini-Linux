@@ -1,3 +1,15 @@
+# Lab 2 Makefile: init + BusyBox -> rootfs/ -> initramfs.cpio
+#   rootfs/: empty folders for the mount points (dev proc sys tmp run),
+#     "make install" of BusyBox (bin/ sbin/ usr/ full of links to busybox),
+#     os-release -> etc/, and MY init -> rootfs/init (the kernel runs /init
+#     from an initramfs; BusyBox's own init is in sbin/init, not used).
+#   touch rootfs: the folder's time changes, so make knows the cpio must
+#     be rebuilt (make compares times).
+#   cpio -o -H newc: the format the kernel expects; --owner=0:0 makes every
+#     file root's without needing root; -print0 / --null: safe file names.
+# EVAL: put one more file into the system, e.g. /etc/motd:
+#   create the file "motd" here, add it after "rootfs: init os-release",
+#   and add the line:   cp motd rootfs/etc/motd   (with a TAB in front)
 CC = gcc
 CFLAGS = -std=c11 -Wall -Wextra -Werror -g -O0 -static
 BUSYBOX = ../busybox-1.38.0
