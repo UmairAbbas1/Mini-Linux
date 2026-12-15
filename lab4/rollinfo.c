@@ -42,7 +42,7 @@
  *        rmmod rollinfo                           unload
  *        insmod /lib/modules/rollinfo.ko greeting=hi    load again
  *        dmesg | grep rollinfo                    the kernel log
- *    Undo afterwards:  cd ~/minilinux && git checkout lab4/
+ *    Undo afterwards: unzip the zip again (or: git checkout lab4/)
  *    Check on your laptop:  modinfo rollinfo.ko   (shows every parameter)
  *    NEVER insmod on your laptop, only inside QEMU.
  * =========================================================================

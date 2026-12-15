@@ -30,7 +30,7 @@
  *       qemu-system-x86_64 -m 256M -kernel ../linux-6.18.62/arch/x86/boot/bzImage
  *         -initrd initramfs.cpio -nographic -no-reboot
  *         -append "console=ttyS0 panic=-1 quiet"
- *    4. type the "Test:" command     5. undo: cd ~/minilinux && git checkout lab2/
+ *    4. type the "Test:" command     5. undo: unzip again (or git checkout lab2/)
  * =========================================================================
  */
 #define _DEFAULT_SOURCE        /* Linux extras: sethostname, RB_* constants */

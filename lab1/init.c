@@ -23,7 +23,7 @@
  *       qemu-system-x86_64 -m 256M -kernel ../linux-6.18.62/arch/x86/boot/bzImage
  *         -initrd initramfs.cpio -nographic -no-reboot
  *         -append "console=ttyS0 panic=-1 quiet"
- *    4. type the "Test:" command at minish>   5. undo: git checkout lab1/
+ *    4. type the "Test:" command at minish>   5. undo: unzip again (or git checkout lab1/)
  *    A NEW COMMAND is always the same pattern: one more
  *        } else if (strcmp(w[0], "NAME") == 0) {  ...  }
  *    in main(), before the final else. w[0] = the command, w[1] = first

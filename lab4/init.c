@@ -45,7 +45,7 @@
  *           -drive file=disk.img,format=raw,if=virtio -nographic -no-reboot
  *           -append "console=ttyS0 root=/dev/vda rw panic=-1 quiet"
  *      4. type the "Test:" command from the box
- *      5. undo afterwards:   cd ~/minilinux && git checkout lab4/
+ *      5. undo afterwards: unzip the zip again (or: git checkout lab4/)
  *    New struct fields need no init: svc[] is a global, so it starts all 0.
  *
  *  BUILD FLAGS: gcc -std=c11 -Wall -Wextra -Werror -g -O0 -static
