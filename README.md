@@ -11,6 +11,13 @@ QEMU (the computer)  ->  my kernel  ->  my /init (PID 1)  ->  the programs /init
 Every distribution (Ubuntu, Fedora, Arch) is this same chain on a bigger scale. This project
 builds the smallest version of it, one layer per lab.
 
+## Eval preparation
+
+**[EVAL.md](EVAL.md)**: what to do in the eval, where every likely change is, and short
+answers to the concept questions. All the code is commented in detail, and each likely
+change is written next to the line it touches (search `EVAL` in any file).
+Every change was tested in QEMU.
+
 ## Labs
 
 | Lab | What it adds | Status |
