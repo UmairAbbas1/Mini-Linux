@@ -1,3 +1,16 @@
+# Lab 3 Makefile: init + ticker + crasher + BusyBox -> rootfs/ -> disk.img
+#   rm -f rootfs/sbin/init rootfs/linuxrc: BusyBox installs its OWN init
+#     there; it must be removed BEFORE copying mine, or it would replace mine.
+#   The kernel runs /sbin/init from the disk (not /init: no initramfs now).
+#   truncate -s 64M: an empty 64 MB file. mkfs.ext4 -d rootfs: makes the
+#     ext4 file system in it AND copies rootfs/ into it, without root.
+#     -q quiet, -F no questions (it is a file, not a device), -L a label.
+#   Every "make" makes a NEW disk: the boot number starts at 1 again.
+# EVAL (tested in Lab 4, the same here):
+#   bigger disk:   truncate -s 128M disk.img     (df -h / shows ~104M)
+#   new program:   a rule like "ticker", add it to "rootfs:", to
+#                  "cp ticker crasher ..." and to "clean"
+#   new /etc file: add it to "rootfs:" and to "cp os-release services.conf ..."
 CC = gcc
 CFLAGS = -std=c11 -Wall -Wextra -Werror -g -O0 -static
 BUSYBOX = ../busybox-1.38.0
